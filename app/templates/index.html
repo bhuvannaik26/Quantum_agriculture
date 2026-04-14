@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🌾 Quantum-AI Farm Assistant</title>
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: #0f1923;
+            color: #ecf0f1;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .container { max-width: 580px; width: 100%; }
+        .header { text-align: center; margin-bottom: 36px; }
+        .header h1 {
+            font-size: 2rem;
+            font-weight: 800;
+            color: #26d0ce;
+        }
+        .header p {
+            color: #7f8c8d;
+            margin-top: 8px;
+            font-size: 0.92rem;
+            line-height: 1.5;
+        }
+        .card {
+            background: #1a2535;
+            border-radius: 20px;
+            padding: 36px;
+            border: 2px dashed rgba(38,208,206,0.35);
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .icon { font-size: 3.5rem; margin-bottom: 14px; }
+        .card h2 { font-size: 1.2rem; margin-bottom: 8px; }
+        .card p {
+            color: #7f8c8d;
+            font-size: 0.85rem;
+            margin-bottom: 24px;
+            line-height: 1.5;
+        }
+        input[type="file"] { display: none; }
+        .file-btn {
+            display: inline-block;
+            background: rgba(38,208,206,0.1);
+            border: 1px solid rgba(38,208,206,0.5);
+            color: #26d0ce;
+            padding: 12px 28px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            margin-bottom: 14px;
+            transition: all 0.3s;
+        }
+        .file-btn:hover { background: rgba(38,208,206,0.2); }
+        .file-name {
+            color: #95a5a6;
+            font-size: 0.82rem;
+            margin-bottom: 16px;
+            min-height: 20px;
+        }
+        .preview { display: none; margin: 16px auto; }
+        .preview img {
+            max-width: 200px;
+            max-height: 200px;
+            border-radius: 12px;
+            border: 2px solid rgba(38,208,206,0.4);
+        }
+        .submit-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #1a2980, #26d0ce);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: opacity 0.3s;
+            margin-top: 8px;
+        }
+        .submit-btn:hover { opacity: 0.88; }
+        .submit-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+        .steps {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+        .step {
+            background: #1a2535;
+            border-radius: 10px;
+            padding: 12px 6px;
+            text-align: center;
+        }
+        .step-icon { font-size: 1.3rem; }
+        .step-name {
+            font-size: 0.72rem;
+            color: #26d0ce;
+            font-weight: 600;
+            margin: 4px 0 2px;
+        }
+        .step-desc {
+            font-size: 0.68rem;
+            color: #7f8c8d;
+            line-height: 1.3;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+
+    <div class="header">
+        <h1>🌾 Quantum-AI Farm Assistant</h1>
+        <p>Upload a leaf photo to get instant disease detection,
+           risk score and yield forecast powered by quantum computing</p>
+    </div>
+
+    <div class="card">
+        <div class="icon">🍃</div>
+        <h2>Upload Your Leaf Image</h2>
+        <p>Take a clear photo of the crop leaf<br>
+           Supported: JPG, PNG, WEBP · Max 16MB</p>
+
+        <!-- ✅ Simple form — no JS interference -->
+        <form method="POST"
+              action="/predict"
+              enctype="multipart/form-data">
+
+            <label class="file-btn" for="leaf_image">
+                📷 Choose Leaf Image
+            </label>
+            <input type="file"
+                   id="leaf_image"
+                   name="leaf_image"
+                   accept=".jpg,.jpeg,.png,.webp"
+                   onchange="handleFile(this)">
+
+            <div class="file-name" id="fileName">
+                No file selected
+            </div>
+
+            <div class="preview" id="previewWrap">
+                <img id="previewImg" src="" alt="Preview">
+            </div>
+
+            <button type="submit"
+                    class="submit-btn"
+                    id="submitBtn"
+                    disabled>
+                ⚛️ Analyze with Quantum-AI
+            </button>
+
+        </form>
+    </div>
+
+    <div class="steps">
+        <div class="step">
+            <div class="step-icon">🔬</div>
+            <div class="step-name">Stage 1</div>
+            <div class="step-desc">Hybrid QCNN Disease Detection</div>
+        </div>
+        <div class="step">
+            <div class="step-icon">⚛️</div>
+            <div class="step-name">Stage 2</div>
+            <div class="step-desc">QAOA Risk Optimizer</div>
+        </div>
+        <div class="step">
+            <div class="step-icon">🌾</div>
+            <div class="step-name">Stage 3</div>
+            <div class="step-desc">VQE Yield Predictor</div>
+        </div>
+        <div class="step">
+            <div class="step-icon">🌍</div>
+            <div class="step-name">Stage 4</div>
+            <div class="step-desc">Digital Twin Simulation</div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+function handleFile(input) {
+    const file      = input.files[0];
+    const fileName  = document.getElementById("fileName");
+    const submitBtn = document.getElementById("submitBtn");
+    const preview   = document.getElementById("previewWrap");
+    const img       = document.getElementById("previewImg");
+
+    if (file) {
+        fileName.textContent  = "📄 " + file.name;
+        submitBtn.disabled    = false;
+        const reader = new FileReader();
+        reader.onload = e => {
+            img.src               = e.target.result;
+            preview.style.display = "block";
+        };
+        reader.readAsDataURL(file);
+    }
+}
+</script>
+</body>
+</html>

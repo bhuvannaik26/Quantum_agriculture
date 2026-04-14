@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>⚛️ Processing — Quantum-AI</title>
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: #0f1923;
+            color: #ecf0f1;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .container {
+            max-width: 520px;
+            width: 100%;
+            text-align: center;
+        }
+        .icon {
+            font-size: 4rem;
+            margin-bottom: 16px;
+            animation: spin 3s linear infinite;
+        }
+        @keyframes spin {
+            0%   { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        h1 {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: #26d0ce;
+            margin-bottom: 8px;
+        }
+        .subtitle {
+            color: #7f8c8d;
+            font-size: 0.88rem;
+            margin-bottom: 30px;
+        }
+        .card {
+            background: #1a2535;
+            border-radius: 16px;
+            padding: 28px;
+            border: 1px solid rgba(255,255,255,0.07);
+            margin-bottom: 16px;
+        }
+
+        /* Progress bar */
+        .progress-outer {
+            background: rgba(255,255,255,0.08);
+            border-radius: 10px;
+            height: 14px;
+            margin: 16px 0 6px;
+            overflow: hidden;
+        }
+        .progress-inner {
+            height: 100%;
+            border-radius: 10px;
+            background: linear-gradient(90deg, #1a2980, #26d0ce);
+            transition: width 1s ease;
+        }
+        .progress-pct {
+            text-align: right;
+            font-size: 0.75rem;
+            color: #7f8c8d;
+            margin-bottom: 20px;
+        }
+
+        /* Stage list */
+        .stage-list { list-style: none; text-align: left; }
+        .stage-item {
+            padding: 10px 14px;
+            border-radius: 10px;
+            font-size: 0.85rem;
+            color: #7f8c8d;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 6px;
+            border: 1px solid transparent;
+            transition: all 0.5s;
+        }
+        .stage-item.waiting { color: #4a5568; }
+        .stage-item.running {
+            background: rgba(38,208,206,0.08);
+            border-color: rgba(38,208,206,0.3);
+            color: #26d0ce;
+            font-weight: 600;
+        }
+        .stage-item.done {
+            color: #27ae60;
+        }
+        .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            flex-shrink: 0;
+            transition: all 0.5s;
+        }
+        .stage-item.waiting .dot { background: #2d3748; }
+        .stage-item.running .dot {
+            background: #26d0ce;
+            box-shadow: 0 0 8px #26d0ce;
+            animation: pulse 1s infinite;
+        }
+        .stage-item.done .dot { background: #27ae60; }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50%       { opacity: 0.5; transform: scale(0.8); }
+        }
+
+        .stage-time {
+            margin-left: auto;
+            font-size: 0.72rem;
+            opacity: 0.6;
+        }
+
+        .status-text {
+            margin-top: 16px;
+            font-size: 0.8rem;
+            color: #7f8c8d;
+            padding-top: 14px;
+            border-top: 1px solid rgba(255,255,255,0.06);
+        }
+
+        .error-box {
+            display: none;
+            background: rgba(231,76,60,0.1);
+            border: 1px solid rgba(231,76,60,0.4);
+            border-radius: 10px;
+            padding: 14px;
+            color: #e74c3c;
+            font-size: 0.85rem;
+            margin-top: 14px;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+
+    <div class="icon">⚛️</div>
+    <h1>Running Quantum Pipeline</h1>
+    <p class="subtitle">
+        Your leaf image is being analyzed by the
+        Quantum-AI system
+    </p>
+
+    <div class="card">
+
+        <!-- Progress Bar -->
+        <div class="progress-outer">
+            <div class="progress-inner"
+                 id="progressBar" style="width:5%;"></div>
+        </div>
+        <div class="progress-pct" id="progressPct">
+            Initializing...
+        </div>
+
+        <!-- Stage List -->
+        <ul class="stage-list">
+            <li class="stage-item waiting" id="stg0">
+                <span class="dot"></span>
+                🔬 Stage 1 — QCNN Disease Detection
+                <span class="stage-time">~1-2 min</span>
+            </li>
+            <li class="stage-item waiting" id="stg1">
+                <span class="dot"></span>
+                ⚛️ Stage 2 — QAOA Risk Optimization
+                <span class="stage-time">~30-60 sec</span>
+            </li>
+            <li class="stage-item waiting" id="stg2">
+                <span class="dot"></span>
+                🌾 Stage 3 — VQE Yield Prediction
+                <span class="stage-time">~1-2 min</span>
+            </li>
+            <li class="stage-item waiting" id="stg3">
+                <span class="dot"></span>
+                🌍 Stage 4 — Digital Twin Simulation
+                <span class="stage-time">~20-30 sec</span>
+            </li>
+        </ul>
+
+        <div class="status-text" id="statusText">
+            ⏱️ Total: ~3-5 minutes on CPU<br>
+            Please do not close or refresh this tab!
+        </div>
+
+        <div class="error-box" id="errorBox"></div>
+
+    </div>
+</div>
+
+<script>
+    const stageProgress = [5, 25, 50, 75, 99];
+    const stageLabels   = [
+        "Stage 1: QCNN Disease Detection...",
+        "Stage 2: QAOA Risk Optimization...",
+        "Stage 3: VQE Yield Prediction...",
+        "Stage 4: Digital Twin Simulation...",
+        "Finalizing results..."
+    ];
+
+    let lastStage = 0;
+
+    function updateUI(stage, status) {
+        // Update progress bar
+        const pct = stageProgress[stage] || 5;
+        document.getElementById("progressBar")
+            .style.width = pct + "%";
+        document.getElementById("progressPct")
+            .textContent = stageLabels[stage - 1] || "Starting...";
+
+        // Update stage items
+        for (let i = 0; i < 4; i++) {
+            const el = document.getElementById("stg" + i);
+            el.classList.remove("waiting", "running", "done");
+            if (i < stage - 1) {
+                el.classList.add("done");
+            } else if (i === stage - 1) {
+                el.classList.add("running");
+            } else {
+                el.classList.add("waiting");
+            }
+        }
+    }
+
+    function pollStatus() {
+        fetch("/status")
+            .then(res => res.json())
+            .then(data => {
+                const status = data.status;
+                const stage  = data.stage;
+
+                if (status === "running") {
+                    updateUI(stage, status);
+                    // Poll again in 3 seconds
+                    setTimeout(pollStatus, 3000);
+
+                } else if (status === "done") {
+                    // All stages done — go to results!
+                    document.getElementById("progressBar")
+                        .style.width = "100%";
+                    document.getElementById("progressPct")
+                        .textContent = "✅ Complete! Redirecting...";
+
+                    // Mark all done
+                    for (let i = 0; i < 4; i++) {
+                        const el = document.getElementById("stg" + i);
+                        el.classList.remove("waiting", "running");
+                        el.classList.add("done");
+                    }
+
+                    document.getElementById("statusText")
+                        .textContent = "✅ Analysis complete! Loading results...";
+
+                    // Redirect to results after 1 second
+                    setTimeout(() => {
+                        window.location.href = "/results";
+                    }, 1000);
+
+                } else if (status === "error") {
+                    const errBox = document.getElementById("errorBox");
+                    errBox.style.display = "block";
+                    errBox.textContent   =
+                        "❌ Error: " + (data.error || "Unknown error");
+                    document.getElementById("statusText")
+                        .innerHTML =
+                        '❌ Pipeline failed. '
+                        + '<a href="/" style="color:#26d0ce;">'
+                        + 'Try again</a>';
+
+                } else {
+                    // Still idle/starting — poll again
+                    setTimeout(pollStatus, 2000);
+                }
+            })
+            .catch(err => {
+                console.log("Polling error:", err);
+                setTimeout(pollStatus, 3000);
+            });
+    }
+
+    // Start polling after 2 seconds
+    setTimeout(pollStatus, 2000);
+</script>
+</body>
+</html>

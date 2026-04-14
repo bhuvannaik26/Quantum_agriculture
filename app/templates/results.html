@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🌾 Results — Quantum-AI Farm Dashboard</title>
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: #0f1923;
+            color: #ecf0f1;
+            padding: 20px;
+        }
+        .header {
+            text-align: center;
+            padding: 24px 20px;
+            background: linear-gradient(135deg, #1a2980, #26d0ce);
+            border-radius: 16px;
+            margin-bottom: 22px;
+        }
+        .header h1 { font-size:1.7rem; font-weight:700; }
+        .header p  {
+            color: rgba(255,255,255,0.8);
+            margin-top: 6px;
+            font-size: 0.88rem;
+        }
+        .back-btn {
+            display: inline-block;
+            margin-top: 12px;
+            background: rgba(255,255,255,0.18);
+            color: white;
+            padding: 7px 20px;
+            border-radius: 20px;
+            text-decoration: none;
+            font-size: 0.82rem;
+            transition: background 0.3s;
+        }
+        .back-btn:hover { background: rgba(255,255,255,0.28); }
+
+        .grid-4 {
+            display: grid;
+            grid-template-columns: repeat(4,1fr);
+            gap: 14px;
+            margin-bottom: 18px;
+        }
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2,1fr);
+            gap: 14px;
+            margin-bottom: 18px;
+        }
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3,1fr);
+            gap: 14px;
+            margin-bottom: 18px;
+        }
+
+        .card {
+            background: #1a2535;
+            border-radius: 13px;
+            padding: 18px;
+            border: 1px solid rgba(255,255,255,0.07);
+        }
+        .card-title {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: #7f8c8d;
+            margin-bottom: 10px;
+        }
+        .card-value { font-size:1.8rem; font-weight:700; }
+        .card-sub   {
+            font-size: 0.78rem;
+            color: #95a5a6;
+            margin-top: 4px;
+        }
+
+        .leaf-card {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            background: #1a2535;
+            border-radius: 14px;
+            padding: 20px;
+            margin-bottom: 18px;
+        }
+        .leaf-img {
+            width: 130px;
+            height: 130px;
+            object-fit: cover;
+            border-radius: 10px;
+            flex-shrink: 0;
+        }
+        .leaf-info { flex: 1; }
+        .status-badge {
+            display: inline-block;
+            padding: 4px 14px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: white;
+            margin-bottom: 10px;
+        }
+        .leaf-disease {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #bdc3c7;
+        }
+
+        .progress-wrap { margin: 7px 0; }
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.75rem;
+            color: #95a5a6;
+            margin-bottom: 4px;
+        }
+        .progress-bar {
+            height: 8px;
+            background: rgba(255,255,255,0.08);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        .progress-fill { height:100%; border-radius:8px; }
+
+        .badge {
+            display: inline-block;
+            background: rgba(52,152,219,0.12);
+            border: 1px solid rgba(52,152,219,0.3);
+            border-radius: 20px;
+            padding: 2px 10px;
+            font-size: 0.7rem;
+            color: #3498db;
+            margin-top: 10px;
+            margin-right: 4px;
+        }
+
+        .big-num {
+            font-size: 3rem;
+            font-weight: 800;
+            text-align: center;
+            line-height: 1;
+        }
+        .center-label {
+            text-align: center;
+            color: #7f8c8d;
+            font-size: 0.82rem;
+            margin: 6px 0 14px;
+        }
+
+        table { width:100%; border-collapse:collapse; font-size:0.82rem; }
+        th {
+            background: rgba(255,255,255,0.04);
+            padding: 8px 10px;
+            text-align: left;
+            color: #7f8c8d;
+            font-size: 0.68rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        td {
+            padding: 8px 10px;
+            border-bottom: 1px solid rgba(255,255,255,0.04);
+        }
+        tr:last-child td { border-bottom: none; }
+
+        .rec-list { list-style: none; }
+        .rec-list li {
+            padding: 9px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            font-size: 0.86rem;
+        }
+        .rec-list li:last-child { border-bottom: none; }
+
+        .sim-val {
+            font-size: 1.9rem;
+            font-weight: 700;
+            text-align: center;
+            margin: 6px 0;
+        }
+        .sim-sub {
+            text-align: center;
+            color: #7f8c8d;
+            font-size: 0.78rem;
+            margin-bottom: 10px;
+        }
+        .sim-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.78rem;
+            color: #bdc3c7;
+            padding: 3px 0;
+        }
+
+        .footer {
+            text-align: center;
+            color: #4a5568;
+            font-size: 0.75rem;
+            padding: 16px;
+            margin-top: 6px;
+        }
+    </style>
+</head>
+<body>
+
+{% set s1 = r.stage1 %}
+{% set s2 = r.stage2 %}
+{% set s3 = r.stage3 %}
+{% set s4 = r.stage4 %}
+{% set dt = s4.digital_twin %}
+{% set pl = s4.pennylane %}
+{% set qk = s4.qiskit %}
+
+{% if s2.risk_category == "Low" %}
+    {% set rc = "#27ae60" %}
+{% elif s2.risk_category == "Medium" %}
+    {% set rc = "#f39c12" %}
+{% elif s2.risk_category == "High" %}
+    {% set rc = "#e67e22" %}
+{% else %}
+    {% set rc = "#e74c3c" %}
+{% endif %}
+
+{% if s1.is_healthy %}
+    {% set sc = "#27ae60" %}
+{% else %}
+    {% set sc = "#e74c3c" %}
+{% endif %}
+
+<!-- Header -->
+<div class="header">
+    <h1>🌾 Quantum-AI Analysis Results</h1>
+    <p>Complete pipeline results for your uploaded leaf image</p>
+    <a href="/" class="back-btn">← Analyze Another Leaf</a>
+</div>
+
+<!-- Quick Stats -->
+<div class="grid-4">
+    <div class="card">
+        <div class="card-title">🌿 Crop Status</div>
+        <div class="card-value"
+             style="font-size:1.2rem; color:{{ sc }};">
+            {% if s1.is_healthy %}✅ HEALTHY
+            {% else %}⚠️ DISEASED{% endif %}
+        </div>
+        <div class="card-sub">{{ s1.crop }}</div>
+    </div>
+    <div class="card">
+        <div class="card-title">⚛️ Risk Score</div>
+        <div class="card-value" style="color:{{ rc }};">
+            {{ s2.risk_score }}
+        </div>
+        <div class="card-sub">{{ s2.risk_category }} Risk</div>
+    </div>
+    <div class="card">
+        <div class="card-title">🌾 Predicted Yield</div>
+        <div class="card-value"
+             style="color:#27ae60; font-size:1.4rem;">
+            {{ "{:,.0f}".format(s3.predicted_yield) }}
+        </div>
+        <div class="card-sub">
+            kg/ha · {{ s3.confidence }}% confidence
+        </div>
+    </div>
+    <div class="card">
+        <div class="card-title">🌿 Farm Health</div>
+        <div class="card-value" style="color:#3498db;">
+            {{ (pl.farm_health * 100)|int }}%
+        </div>
+        <div class="card-sub">{{ pl.health_status }}</div>
+    </div>
+</div>
+
+<!-- Leaf + Disease Alert -->
+<div class="leaf-card"
+     style="border: 2px solid {{ sc }};">
+    <img class="leaf-img"
+         src="/static/uploads/{{ image_file }}"
+         alt="Uploaded leaf">
+    <div class="leaf-info">
+        <div class="status-badge"
+             style="background: {{ sc }};">
+            {% if s1.is_healthy %}✅ HEALTHY
+            {% else %}⚠️ DISEASED{% endif %}
+        </div>
+        <div class="leaf-disease">
+            {{ s1.disease.replace("___"," — ").replace("_"," ") }}
+        </div>
+        <div class="progress-wrap">
+            <div class="progress-label">
+                <span>Disease Severity</span>
+                <span>{{ (s1.severity * 100)|int }}%</span>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" style="
+                    width: {{ (s1.severity * 100)|int }}%;
+                    background: linear-gradient(
+                        90deg, #f39c12, #e74c3c
+                    );
+                "></div>
+            </div>
+        </div>
+        <div class="progress-wrap">
+            <div class="progress-label">
+                <span>Model Confidence</span>
+                <span>{{ (s1.confidence * 100)|int }}%</span>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" style="
+                    width: {{ (s1.confidence * 100)|int }}%;
+                    background: linear-gradient(
+                        90deg, #3498db, #2ecc71
+                    );
+                "></div>
+            </div>
+        </div>
+        <span class="badge">⚛️ Hybrid QCNN</span>
+        <span class="badge">🔬 PQC Severity</span>
+    </div>
+</div>
+
+<!-- Risk + Yield -->
+<div class="grid-2">
+
+    <!-- Risk Dashboard -->
+    <div class="card" style="border: 2px solid {{ rc }};">
+        <div class="card-title">📊 Risk Dashboard</div>
+        <div class="big-num" style="color: {{ rc }};">
+            {{ s2.risk_score }}
+        </div>
+        <div class="center-label"
+             style="color:{{ rc }}; font-weight:600;">
+            {{ s2.risk_category }} Risk
+        </div>
+        <div class="progress-wrap">
+            <div class="progress-label">
+                <span>🪱 Soil Risk</span>
+                <span>{{ (s2.soil_risk * 100)|int }}%</span>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" style="
+                    width: {{ (s2.soil_risk * 100)|int }}%;
+                    background: #8e44ad;
+                "></div>
+            </div>
+        </div>
+        <div class="progress-wrap">
+            <div class="progress-label">
+                <span>🌦️ Weather Risk</span>
+                <span>{{ (s2.weather_risk * 100)|int }}%</span>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" style="
+                    width: {{ (s2.weather_risk * 100)|int }}%;
+                    background: #2980b9;
+                "></div>
+            </div>
+        </div>
+        <div class="progress-wrap">
+            <div class="progress-label">
+                <span>🌿 Disease Severity</span>
+                <span>{{ (s2.disease_severity * 100)|int }}%</span>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" style="
+                    width: {{ (s2.disease_severity * 100)|int }}%;
+                    background: #e74c3c;
+                "></div>
+            </div>
+        </div>
+        <span class="badge">⚛️ QAOA Optimizer</span>
+    </div>
+
+    <!-- Yield Forecast -->
+    <div class="card" style="border: 2px solid #27ae60;">
+        <div class="card-title">🌾 Yield Forecast</div>
+        <div class="big-num" style="color: #27ae60;">
+            {{ "{:,.0f}".format(s3.predicted_yield) }}
+        </div>
+        <div class="center-label">
+            kg/hectare · {{ s3.confidence }}% confidence
+        </div>
+        <table>
+            <tr><th>Scenario</th><th>Yield kg/ha</th></tr>
+            <tr>
+                <td>🟢 Best Case (P95)</td>
+                <td style="color:#27ae60; font-weight:600;">
+                    {{ "{:,.0f}".format(dt.yield_p95) }}
+                </td>
+            </tr>
+            <tr>
+                <td>🔵 Good Case (P75)</td>
+                <td style="color:#3498db; font-weight:600;">
+                    {{ "{:,.0f}".format(dt.yield_p75) }}
+                </td>
+            </tr>
+            <tr>
+                <td>🟡 Mean Yield</td>
+                <td style="color:#f39c12; font-weight:600;">
+                    {{ "{:,.0f}".format(dt.yield_mean) }}
+                </td>
+            </tr>
+            <tr>
+                <td>🟠 Conservative (P25)</td>
+                <td style="color:#e67e22; font-weight:600;">
+                    {{ "{:,.0f}".format(dt.yield_p25) }}
+                </td>
+            </tr>
+            <tr>
+                <td>💊 With Treatment</td>
+                <td style="color:#9b59b6; font-weight:600;">
+                    {{ "{:,.0f}".format(dt.with_treatment) }}
+                    <span style="color:#27ae60; font-size:0.75rem;">
+                        (+{{ "{:,.0f}".format(dt.treatment_gain) }})
+                    </span>
+                </td>
+            </tr>
+        </table>
+        <span class="badge">⚛️ VQE/QML</span>
+        <span class="badge">🌍 Digital Twin</span>
+    </div>
+</div>
+
+<!-- Recommendations + Notes -->
+<div class="grid-2">
+    <div class="card"
+         style="border-left: 4px solid #f39c12;">
+        <div class="card-title"
+             style="color:#f39c12; font-size:0.85rem;">
+            💡 Recommendations
+        </div>
+        <ul class="rec-list">
+            {% for rec in s2.recommendations %}
+            <li>{{ rec }}</li>
+            {% endfor %}
+        </ul>
+    </div>
+    <div class="card"
+         style="border-left: 4px solid #3498db;">
+        <div class="card-title"
+             style="color:#3498db; font-size:0.85rem;">
+            📝 Yield Notes
+        </div>
+        <ul class="rec-list">
+            {% for note in s3.notes %}
+            <li>{{ note }}</li>
+            {% endfor %}
+        </ul>
+        <div style="margin-top:12px; padding-top:12px;
+                    border-top:1px solid rgba(255,255,255,0.05);
+                    font-size:0.75rem; color:#7f8c8d;">
+            Range: {{ "{:,}".format(s3.min_yield) }} –
+            {{ "{:,}".format(s3.max_yield) }} kg/ha
+        </div>
+    </div>
+</div>
+
+<!-- Simulation Layer -->
+<div class="grid-3">
+    <div class="card">
+        <div class="card-title" style="color:#3498db;">
+            ⚛️ PennyLane Simulation
+        </div>
+        <div class="sim-val" style="color:#3498db;">
+            {{ (pl.farm_health * 100)|int }}%
+        </div>
+        <div class="sim-sub">Farm Health Score</div>
+        <div class="sim-row">
+            <span>Status</span>
+            <span>{{ pl.health_status }}</span>
+        </div>
+        <div class="sim-row">
+            <span>Backend</span>
+            <span>default.qubit</span>
+        </div>
+        <div class="sim-row">
+            <span>Qubits</span>
+            <span>4</span>
+        </div>
+    </div>
+    <div class="card">
+        <div class="card-title" style="color:#9b59b6;">
+            💻 Qiskit / IBM Cloud
+        </div>
+        <div class="sim-val" style="color:#9b59b6;">
+            {{ (qk.qiskit_risk * 100)|int }}%
+        </div>
+        <div class="sim-sub">Quantum Risk Score</div>
+        <div class="sim-row">
+            <span>Indicator</span>
+            <span>{{ qk.risk_indicator }}</span>
+        </div>
+        <div class="sim-row">
+            <span>Shots</span>
+            <span>{{ qk.total_shots }}</span>
+        </div>
+        <div class="sim-row">
+            <span>Backend</span>
+            <span>Aer Simulator</span>
+        </div>
+    </div>
+    <div class="card">
+        <div class="card-title" style="color:#27ae60;">
+            🌍 Digital Twin
+        </div>
+        <div class="sim-val" style="color:#27ae60;">
+            {{ "{:,.0f}".format(dt.yield_mean) }}
+        </div>
+        <div class="sim-sub">Mean Yield kg/ha</div>
+        <div class="sim-row">
+            <span>Simulations</span>
+            <span>200</span>
+        </div>
+        <div class="sim-row">
+            <span>With Treatment</span>
+            <span>{{ "{:,.0f}".format(dt.with_treatment) }} kg/ha</span>
+        </div>
+        <div class="sim-row">
+            <span>Treatment Gain</span>
+            <span style="color:#27ae60;">
+                +{{ "{:,.0f}".format(dt.treatment_gain) }} kg/ha
+            </span>
+        </div>
+    </div>
+</div>
+
+<!-- Footer -->
+<div class="footer">
+    ⚛️ Quantum-AI Smart Agriculture Pipeline &nbsp;|&nbsp;
+    QCNN · QAOA · VQE · Digital Twin
+</div>
+
+</body>
+</html>

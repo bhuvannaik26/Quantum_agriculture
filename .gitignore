@@ -1,0 +1,16 @@
+# Virtual environment
+venv/
+__pycache__/
+
+# Secrets
+.env
+
+# Large dataset
+plantvillage-dataset.zip
+
+# Notebooks
+.ipynb_checkpoints/
+
+# Uploads (keep only .gitkeep)
+app/static/uploads/*
+!app/static/uploads/.gitkeep

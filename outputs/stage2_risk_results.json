@@ -1,0 +1,22 @@
+{
+  "disease": "Apple___healthy",
+  "confidence": 0.4553,
+  "disease_severity": 0.5447,
+  "soil_risk": 0.2713,
+  "weather_risk": 0.0748,
+  "risk_score": 0.562,
+  "risk_category": "High",
+  "recommendations": [
+    "\ud83c\udf3f Apply fungicide/pesticide treatment immediately"
+  ],
+  "optimal_gammas": [
+    2.5238,
+    0.1651,
+    0.0558
+  ],
+  "optimal_betas": [
+    0.8386,
+    0.176,
+    2.513
+  ]
+}

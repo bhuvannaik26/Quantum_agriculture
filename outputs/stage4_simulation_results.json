@@ -1,0 +1,35 @@
+{
+  "pennylane": {
+    "qubit_scores": {
+      "Risk": 0.7169,
+      "Disease": 0.7436,
+      "Soil": 0.5827,
+      "Weather": 0.5745
+    },
+    "farm_health": 0.6544,
+    "health_status": "Good \ud83d\udfe1"
+  },
+  "qiskit": {
+    "top_states": {
+      "0000": 299,
+      "1111": 207,
+      "0010": 117,
+      "0001": 69,
+      "0110": 64
+    },
+    "qiskit_risk": 0.0,
+    "risk_indicator": "Low \ud83d\udfe2",
+    "total_shots": 1024
+  },
+  "digital_twin": {
+    "yield_mean": 15689.73,
+    "yield_std": 1057.17,
+    "yield_p25": 14993.51,
+    "yield_p75": 16435.25,
+    "yield_p95": 17439.66,
+    "yield_worst": 12275.82,
+    "with_treatment": 16458.3,
+    "treatment_gain": 768.57,
+    "n_simulations": 1000
+  }
+}
